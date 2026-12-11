@@ -1,0 +1,158 @@
+/* Shared frosted material: fixed blur, readable tint, rim light and finite glint. */
+:root{--m-dur-1:140ms;--m-dur-2:220ms;--m-dur-3:360ms;--m-ease-out:cubic-bezier(.22,1,.36,1)}
+[data-glass]{
+ --glass-surface:rgb(246 237 247 / .64);--glass-ink:#241d2b;--glass-solid:#f6edf7;
+ --glass-edge:rgb(255 255 255 / .8);--glass-shadow:rgb(19 18 20 / .12);
+ position:relative;isolation:isolate;overflow:hidden;
+ background:linear-gradient(155deg,rgb(255 255 255 / .22),transparent 45%,rgb(138 49 218 / .06)),var(--glass-surface)!important;
+ color:var(--glass-ink)!important;text-shadow:none!important;
+ border:1px solid rgb(138 49 218 / .19);
+ -webkit-backdrop-filter:blur(12px) saturate(140%);backdrop-filter:blur(12px) saturate(140%);
+ box-shadow:0 7px 20px var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 -1px 0 rgb(19 18 20 / .1);
+ transition:transform 220ms var(--m-ease-out),box-shadow 220ms ease,border-color 220ms ease;
+}
+.studio-header [data-glass],.studio-contact-block [data-glass]{
+ --glass-surface:rgb(36 27 45 / .74);--glass-ink:#f6edf7;--glass-solid:#241b2d;--glass-edge:rgb(255 255 255 / .44);--glass-shadow:rgb(0 0 0 / .22);
+ border-color:rgb(246 237 247 / .3);
+}
+[data-glass]::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(130deg,#fffc,transparent 35%,transparent 65%,#c599ef80);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;pointer-events:none}
+[data-glass]::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:linear-gradient(110deg,transparent 30%,rgb(255 255 255 / .2) 48%,transparent 64%);transform:translateX(-130%);opacity:0;transition:transform 520ms var(--m-ease-out),opacity 150ms ease}
+[data-glass]:focus-visible{outline:3px solid #8a31da;outline-offset:4px}
+[data-glass]:focus-within{border-color:#8a31da}
+.answer-option[data-glass]{--glass-shadow:rgb(19 18 20 / .035);box-shadow:0 2px 6px var(--glass-shadow),inset 0 1px 0 #fff9;backdrop-filter:none;-webkit-backdrop-filter:none}
+.answer-option.selected[data-glass]{--glass-surface:#e9dcf6;border-color:#8a31da;box-shadow:inset 0 0 0 1px #8a31da}
+@media(hover:hover) and (pointer:fine){
+ [data-glass]:not(:disabled):hover{box-shadow:0 10px 26px var(--glass-shadow),inset 0 1px 0 var(--glass-edge),inset 0 -1px 0 #13121418;border-color:#b35ae1}
+ [data-glass]:not(:disabled):hover::after{transform:translateX(130%);opacity:1}
+ a[data-glass]:hover,button[data-glass]:not(:disabled):hover{transform:translateY(-2px)}
+}
+[data-glass]:not(:disabled):active{transform:translateY(1px) scale(.985);transition-duration:100ms}
+[data-glass]:disabled{box-shadow:none;cursor:not-allowed}
+[data-glass]:disabled::after{display:none}
+[data-glass]>span{backdrop-filter:none!important;-webkit-backdrop-filter:none!important;text-shadow:none!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-glass]{background:var(--glass-solid)!important}}
+@media(prefers-reduced-transparency:reduce){
+ [data-glass]{background:var(--glass-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}
+ [data-glass]::before,[data-glass]::after{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ [data-glass],[data-glass]::after{transition:none!important;transform:none!important}
+ [data-glass]::after{display:none}
+}
+[data-motion-paused="true"] [data-glass],[data-motion-paused="true"] [data-glass]::after{transition:none!important;transform:none!important}
+[data-motion-paused="true"] [data-glass]::after{display:none}
+@media(forced-colors:active){[data-glass]{background:Canvas!important;color:ButtonText!important;box-shadow:none;backdrop-filter:none;border:1px solid ButtonText}[data-glass]::before,[data-glass]::after{display:none}}
+@media(max-width:600px){
+ .studio-header .studio-contact[data-glass]{font-size:11px;gap:8px;padding-left:14px}
+ .studio-header .studio-contact[data-glass]::before{content:"";font-size:0;margin:0}
+}
+
+/* Clear optical glass. The SVG refracts the backdrop, never the label. */
+[data-glass]{--glass-surface:transparent;background:linear-gradient(155deg,#ffffff0c,transparent 48%,#c599ef08)!important;-webkit-backdrop-filter:blur(.7px) saturate(120%) url(#glass-refract);backdrop-filter:blur(.7px) saturate(120%) url(#glass-refract)}
+.studio-header [data-glass],.studio-contact-block [data-glass]{--glass-surface:transparent;text-shadow:0 1px 2px #131214cc!important}
+.answer-option.selected[data-glass]{background:#e9dcf633!important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){[data-glass]{background:var(--glass-solid)!important}}
+@media(prefers-reduced-transparency:reduce){[data-glass]{background:var(--glass-solid)!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+@media(forced-colors:active){[data-glass]{background:Canvas!important;backdrop-filter:none!important;-webkit-backdrop-filter:none!important}}
+
+/* ── La barra flotante ──────────────────────────────────────────────────────
+   The second header: an island of the same glass, out of the page until the
+   page has moved, then it slides down and stays. Fixed rather than sticky so it
+   never takes part in the flow it floats over. */
+
+/* The bar has no fill, so it takes the light of what it floats over: the loop
+   in glass-nav.tsx writes data-ink, and the ink and the mark follow. */
+.glass-nav[data-glass]{
+ color:#131214!important;
+ text-shadow:var(--glass-halo-light)!important;
+ position:fixed;
+ z-index:60;
+ top:14px;
+ /* Centred by the box model, not by a transform: the reduced-motion kill
+    switch strips transforms from every glass control, and that must not move
+    the bar off the middle of the screen. */
+ left:0;
+ right:0;
+ margin-inline:auto;
+ display:flex;
+ align-items:center;
+ gap:26px;
+ width:min(820px,calc(100vw - 28px));
+ min-height:58px;
+ padding:8px 10px 8px 20px;
+ /* The silhouette is the SVG path; the radius only softens the fallback. */
+ border-radius:26px;
+ clip-path:url(#glass-nav-cut);
+ transform:translate3d(0,calc(-100% - 34px),0);
+ opacity:0;
+ pointer-events:none;
+ transition:transform var(--m-dur-3) var(--m-ease-out),opacity var(--m-dur-2) var(--m-ease-out),color var(--m-dur-3) var(--m-ease-out),border-color var(--m-dur-3) var(--m-ease-out),text-shadow var(--m-dur-3) var(--m-ease-out);
+}
+.glass-nav[data-glass][data-shown="true"]{transform:translate3d(0,0,0);opacity:1;pointer-events:auto}
+/* Over a dark surface the same bar goes pale and swaps to the light mark. */
+.glass-nav[data-glass][data-ink="light"]{color:#f6edf7!important;text-shadow:var(--glass-halo-dark)!important;border-color:rgb(246 237 247 / .34)}
+.glass-nav[data-glass][data-ink="light"] .glass-nav-cta{border-color:rgb(246 237 247 / .5)}
+/* The two marks are stacked and crossfaded, not swapped: the bar changes its
+   ink while you scroll, and a hard cut there reads as a flicker. */
+.glass-nav[data-glass][data-ink="dark"] .glass-nav-mark[data-tone="light"],.glass-nav[data-glass][data-ink="light"] .glass-nav-mark[data-tone="dark"]{opacity:0}
+.glass-nav[data-glass] .glass-nav-brand{display:grid;place-items:center;flex:none}
+.glass-nav[data-glass] .glass-nav-mark{grid-area:1/1;display:flex;align-items:center;opacity:0;transition:opacity var(--m-dur-3) var(--m-ease-out)}
+.glass-nav[data-glass][data-ink="dark"] .glass-nav-mark[data-tone="dark"],.glass-nav[data-glass][data-ink="light"] .glass-nav-mark[data-tone="light"]{opacity:1}
+.glass-nav[data-glass][data-ink="light"] .glass-nav-links a:hover{color:var(--lilac)}
+.glass-nav-brand .brand-symbol{width:30px;height:34px;object-fit:contain}
+.glass-nav-links{display:flex;gap:24px;margin-left:auto;font-size:13px}
+.glass-nav-links a{transition:color var(--m-dur-2) var(--m-ease-out)}
+.glass-nav-links a:hover{color:var(--purple)}
+.glass-nav-cta{display:flex;align-items:center;gap:14px;flex:none;font-size:12px;font-weight:600;padding:6px 6px 6px 15px;border-radius:50px;border:1px solid rgb(255 255 255 / .4);transition:background-color var(--m-dur-2) var(--m-ease-out),border-color var(--m-dur-3) var(--m-ease-out),color var(--m-dur-3) var(--m-ease-out)}
+.glass-nav-cta>span{display:grid;place-items:center;width:28px;height:28px;border-radius:50%;background:#ea6024;color:#131214;font-size:18px}
+.glass-nav-cta:hover{background-color:rgb(197 153 239 / .2)}
+
+/* ── Mate ───────────────────────────────────────────────────────────────────
+   The bar keeps the two moving parts of its material: the slide that brings it
+   in, and the lens that bends the page behind it. The surface itself is one
+   flat colour — no gradient across the fill, no grain, no highlight running
+   along one edge, because each of those reads as a second and a third tone.
+   One even veil, keyed to the ink so the labels keep their contrast, and the
+   frost does the rest. */
+.glass-nav[data-glass]{
+  --matte:rgb(246 237 247 / .6);
+  --glass-solid:#f6edf7;
+  background:var(--matte)!important;
+  -webkit-backdrop-filter:blur(14px) saturate(112%) url(#glass-refract)!important;
+  backdrop-filter:blur(14px) saturate(112%) url(#glass-refract)!important;
+  border-color:rgb(255 255 255 / .34);
+  box-shadow:0 20px 44px -20px rgb(19 18 20 / .45)!important;
+  transition:transform var(--m-dur-3) var(--m-ease-out),opacity var(--m-dur-2) var(--m-ease-out),color var(--m-dur-3) var(--m-ease-out),border-color var(--m-dur-3) var(--m-ease-out),text-shadow var(--m-dur-3) var(--m-ease-out),background-color var(--m-dur-3) var(--m-ease-out);
+}
+/* The rim was a gradient that only lit the top edge; the surface is one colour,
+   so the edge is one hairline. */
+.glass-nav[data-glass]::before{display:none}
+.glass-nav[data-glass]::after{display:none}
+.glass-nav[data-glass][data-ink="light"]{
+  --matte:rgb(34 27 40 / .68);
+  --glass-solid:#1c1621;
+  border-color:rgb(246 237 247 / .22);
+}
+@media(hover:hover) and (pointer:fine){
+  .glass-nav[data-glass]:hover{--matte:rgb(246 237 247 / .68)}
+  .glass-nav[data-glass][data-ink="light"]:hover{--matte:rgb(34 27 40 / .76)}
+}
+/* The matte theme is a material, so every fallback the glass already had has to
+   be restated for it at the bar's own weight. */
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){
+  .glass-nav[data-glass]{background:var(--glass-solid)!important}
+}
+@media(prefers-reduced-transparency:reduce){
+  .glass-nav[data-glass]{background:var(--glass-solid)!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important}
+}
+@media(forced-colors:active){
+  .glass-nav[data-glass]{background:Canvas!important;-webkit-backdrop-filter:none!important;backdrop-filter:none!important;box-shadow:none!important}
+}
+@media(max-width:820px){
+ .glass-nav{gap:14px;padding:7px 8px 7px 15px}
+ .glass-nav-links{display:none}
+}
+@media(prefers-reduced-motion:reduce){
+ /* The state change stays; the travel does not. */
+ .glass-nav[data-glass]{transition:opacity var(--m-dur-2) var(--m-ease-out)}
+}

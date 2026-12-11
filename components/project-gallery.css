@@ -1,0 +1,93 @@
+.case-gallery{position:relative;isolation:isolate;color:#131214}
+/* The pinned row carries its own colour: the reel is the whole scene now that
+   the ASCII star has moved to the closing CTA. */
+.case-gallery-viewport{position:sticky;z-index:2;top:0;height:100svh;overflow:hidden;background:#f2f3f5}
+
+/* One row on top: the section title, centred. */
+
+/* The row of three: words at the edges, the case in the middle. */
+.case-columns{position:relative;height:100%}
+.case-lane{position:absolute;z-index:4;top:0;bottom:0;width:18.5%;display:grid;align-content:center;pointer-events:none}
+.case-lane--name{left:4.5%}
+/* The what column reads from the right edge inwards. */
+.case-lane--what{right:4.5%;text-align:right}
+
+/* Names are a plain rail: one line per case, sliding, no control affordance. */
+.case-name-stack{--rail:clamp(44px,7svh,66px);position:relative;overflow:hidden;display:flex;flex-direction:column;padding-top:calc(50% - var(--rail) / 2);will-change:transform}
+.case-name{display:flex;align-items:center;height:var(--rail);margin:0;color:#b3b0ba;transition:color var(--m-dur-3) var(--m-ease-out)}
+.case-name[data-current="true"]{color:#0d0d10}
+.case-name-text{min-width:0;font-family:Georgia,serif;font-size:clamp(19px,1.75vw,30px);line-height:1.1;letter-spacing:-.045em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;transition:color var(--m-dur-3) var(--m-ease-out)}
+.case-name[data-current="true"] .case-name-text::after{content:"";display:inline-block;width:8px;height:8px;margin-left:12px;border-radius:50%;background:#8a31da;vertical-align:middle}
+
+/* The right column: what the case is. */
+.case-what-stack{display:grid;align-content:center}
+.case-what{grid-area:1/1;visibility:hidden;transition:opacity .44s var(--m-ease-out),transform .44s var(--m-ease-out);opacity:0;transform:translateY(14px)}
+.case-what[data-current="true"]{visibility:visible;opacity:1;transform:none}
+.case-what-category{display:block;font:10px/1.5 'Courier New',monospace;letter-spacing:.09em;color:#5d1b96}
+.case-what p{margin:12px 0 0 auto;font-size:clamp(12px,1.02vw,15px);line-height:1.68;max-width:28ch}
+
+
+/* The reel: every case crosses the centre of the viewport on its own axis. */
+.case-reel{position:absolute;z-index:2;inset:0;perspective:1500px;touch-action:pan-y;user-select:none}
+.case-reel-track{position:absolute;inset:0;transform-style:preserve-3d;pointer-events:none}
+/* 1.5 rather than 1.6 so the card never reaches under the side columns as it
+   swings past them. */
+.case-reel{--card-h:54svh;--card-ratio:1.5}
+/* The width has to come from the same variable as the height: a percentage-width
+   child inside an aspect-ratio parent is a cycle, and the card collapses to 0. */
+.case-entry{position:absolute;left:50%;top:0;height:var(--card-h);width:calc(var(--card-h) * var(--card-ratio));margin:0;transform-style:preserve-3d;backface-visibility:hidden;will-change:transform,opacity;pointer-events:auto}
+.case-image-link,.case-image-static{display:block;width:100%;height:100%;color:inherit}
+.case-entry[data-current="true"] .case-image-link{cursor:pointer}
+.case-image-link:focus-visible{outline:3px solid #8a31da;outline-offset:5px}
+.case-visual{position:relative;width:100%;height:100%;overflow:hidden;border-radius:0;background:#131214!important;box-shadow:0 26px 60px #1312142e}
+.case-visual>img,.case-visual>video{position:absolute;inset:0;display:block;width:100%;height:100%;object-fit:cover;object-position:center top}
+.case-visual--resuelvelegal img,.case-visual--divina-pausa img{object-position:left top}
+.case-copy{display:none}
+.case-placeholder{position:absolute;inset:0;overflow:hidden;background:#131214}
+.case-placeholder-orbit{position:absolute;width:80%;aspect-ratio:1;left:10%;top:12%;border:1px solid #f6edf765;border-radius:50%;transform:rotateX(55deg) rotate(-25deg)}
+.case-placeholder-window{position:absolute;width:65%;height:58%;left:18%;top:22%;border:1px solid #f6edf7ad;background:#f6edf72c;transform:rotate(-7deg) skewX(-4deg)}
+.case-placeholder-window i{position:absolute;top:14px;left:15px;width:7px;height:7px;border-radius:50%;background:#f6edf79c}
+.case-placeholder-window i:nth-child(2){left:28px}.case-placeholder-window i:nth-child(3){left:41px}
+.case-placeholder-window b{position:absolute;inset:38% 12% 18%;border-top:1px solid #f6edf791;border-bottom:1px solid #f6edf791}
+.case-placeholder-star{position:absolute;right:7%;bottom:5%;font-size:clamp(125px,19vw,280px);line-height:1;color:#f6edf799}
+
+/* Reduced motion and small screens: the reel unpins into a native vertical snap stack. */
+.case-gallery[data-static="true"]{height:auto!important}
+.case-gallery[data-static="true"] .case-gallery-viewport{position:relative;height:auto;overflow:visible;padding:45px 5% 65px}
+.case-gallery[data-static="true"] .case-lane{display:none}
+.case-gallery[data-static="true"] .case-reel{position:relative;inset:auto;perspective:none}
+.case-gallery[data-static="true"] .case-reel-track{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px 18px;pointer-events:auto}
+.case-gallery[data-static="true"] .case-entry{position:relative;left:auto;top:auto;height:auto;width:100%;transform:none!important;opacity:1!important;pointer-events:auto!important;will-change:auto}
+.case-gallery[data-static="true"] .case-copy{display:block;padding-top:14px}
+.case-copy h3{margin:0;font-size:clamp(18px,2.6vw,30px);font-weight:400;letter-spacing:-.04em}
+.case-copy p{font-size:13px;line-height:1.55;margin:9px 0 0}
+.case-copy>span{display:block;margin-top:8px;font:10px monospace}
+@media(max-width:767px){
+.case-gallery .case-gallery-viewport{padding:40px 6% 65px}
+/* A real vertical carousel on touch: native scroll, scroll-snap, no scroll capture. */
+.case-gallery .case-reel{overflow-y:auto;overscroll-behavior-y:contain;scroll-snap-type:y mandatory;height:66svh!important;margin:0 -6%;padding:0 6%}
+.case-gallery .case-reel-track{display:block;gap:0}
+.case-gallery .case-entry{height:auto;scroll-snap-align:center;margin:0 0 18px;opacity:1!important;pointer-events:auto!important}
+.case-gallery .case-entry:first-child{margin-top:6svh}
+.case-gallery .case-entry:last-child{margin-bottom:6svh}
+.case-gallery .case-visual{box-shadow:0 12px 30px #13121424}
+.case-placeholder-star{font-size:75px}
+}
+@media(prefers-reduced-motion:reduce){
+.case-name,.case-what{transition:none}
+.case-gallery .case-reel{scroll-behavior:auto}
+}
+
+.case-gallery[data-static="true"] .case-visual{height:auto;aspect-ratio:16/10}
+.case-reel{--card-h:min(54svh,34vw)}
+
+/* Stable image height and native page scrolling on compact screens. */
+.case-gallery[data-static="true"] .case-image-link,.case-gallery[data-static="true"] .case-image-static{height:auto}
+@media(max-width:767px){
+ .case-gallery[data-static="true"] .case-reel{height:auto!important;overflow:visible;scroll-snap-type:none;overscroll-behavior:auto;margin:0;padding:0}
+ .case-gallery[data-static="true"] .case-reel-track{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px 14px}
+ .case-gallery[data-static="true"] .case-entry{height:auto;margin:0;scroll-snap-align:none}
+ .case-gallery[data-static="true"] .case-entry:nth-child(n+5){display:none}
+ .case-gallery[data-static="true"] .case-copy h3{font-size:18px}
+ .case-gallery[data-static="true"] .case-copy p{font-size:12px}
+}
