@@ -143,7 +143,7 @@ export default function ContactSection() {
             {state.status === 'sin-agenda' && (
               <p className="contact-slots-state">
                 La agenda en línea se está activando. Mientras tanto,{' '}
-                <Link href="/diagnostico">haz el diagnóstico</Link> y te escribimos nosotros.
+                <Link href="/diagnostico">haz el diagnóstico</Link> para llegar a la reunión con tu punto de partida claro.
               </p>
             )}
 
